@@ -4,12 +4,12 @@ info:
   description: |
     **Official API for brand partners**
 
-    Create and validate beautiful join codes like **PLANE 5 TOY**  
-    • Never reused • Case-insensitive • Perfect on mobile  
-    • Over 400 million possible codes today (1-digit number)  
-    • Future-proof: we can smoothly move to 2-digit (e.g. PLANE 42 TOY) and 3-digit numbers without changing the API – just a backend update, same endpoints.
+    Create and validate beautiful join codes like **PLANE 5 TOY**
+    • Never reused • Case-insensitive • Perfect on mobile
+    • Over 400 million possible codes today (1-digit)
+    • Future-proof: Smoothly shift to 2-digit (PLANE 42 TOY) or 3-digit without API changes – just backend update.
 
-    Ready today for Nike, Coca-Cola, Disney or any brand campaign.
+    Ready for Nike, Coca-Cola, Disney campaigns. Email hello@knowsy.game for API key.
   version: 1.0.0
   contact:
     name: Knowsy Team
@@ -55,7 +55,7 @@ paths:
                 roomId: nike_summer_2026
                 expiresAt: "2026-06-15T10:00:00Z"
         '400':
-          description: Bad request
+          description: Bad request (e.g., missing roomId)
           content:
             application/json:
               example: { "success": false, "error": "MISSING_ROOM_ID" }
@@ -68,7 +68,7 @@ paths:
   /join-codes/validate:
     post:
       summary: Validate player join code
-      description: Players type the three parts on their phone (case doesn't matter)
+      description: Players type the three parts (case-insensitive)
       requestBody:
         required: true
         content:
@@ -82,6 +82,7 @@ paths:
                   example: plane
                 number:
                   type: string
+                  pattern: '^\d{1,4}$'
                   example: "5"
                 word2:
                   type: string
