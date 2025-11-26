@@ -1,0 +1,121 @@
+openapi: 3.0.3
+info:
+  title: Knowsy Game API
+  description: |
+    **Official API for brand partners**
+
+    Create and validate beautiful join codes like **PLANE 5 TOY**  
+    • Never reused • Case-insensitive • Perfect on mobile  
+    • Over 400 million possible codes today (1-digit number)  
+    • Future-proof: we can smoothly move to 2-digit (e.g. PLANE 42 TOY) and 3-digit numbers without changing the API – just a backend update, same endpoints.
+
+    Ready today for Nike, Coca-Cola, Disney or any brand campaign.
+  version: 1.0.0
+  contact:
+    name: Knowsy Team
+    email: hello@knowsy.game
+
+servers:
+  - url: https://api.knowsy.game/v1
+    description: Production server
+
+paths:
+  /join-codes/generate:
+    post:
+      summary: Generate a new join code
+      description: Creates a unique join code for your room or campaign
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [roomId]
+              properties:
+                roomId:
+                  type: string
+                  example: nike_summer_2026
+                expiresInHours:
+                  type: integer
+                  example: 48
+                  default: 168
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              example:
+                success: true
+                code: PLANE 5 TOY
+                word1: PLANE
+                number: "5"
+                word2: TOY
+                roomId: nike_summer_2026
+                expiresAt: "2026-06-15T10:00:00Z"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              example: { "success": false, "error": "MISSING_ROOM_ID" }
+        '401':
+          description: Invalid API key
+          content:
+            application/json:
+              example: { "success": false, "error": "UNAUTHORIZED" }
+
+  /join-codes/validate:
+    post:
+      summary: Validate player join code
+      description: Players type the three parts on their phone (case doesn't matter)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [word1, number, word2]
+              properties:
+                word1:
+                  type: string
+                  example: plane
+                number:
+                  type: string
+                  example: "5"
+                word2:
+                  type: string
+                  example: toy
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              examples:
+                valid:
+                  summary: Code is good
+                  value: { "valid": true, "roomId": "nike_summer_2026", "message": "Welcome!" }
+                invalid:
+                  summary: Code not found or expired
+                  value: { "valid": false, "message": "Code not found or expired" }
+        '400':
+          description: Wrong format
+          content:
+            application/json:
+              example: { "valid": false, "message": "Invalid format" }
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Email hello@knowsy.game to get your brand API key
+
+security:
+  - ApiKeyAuth: []
+
+x-logo:
+  url: https://ik.imagekit.io/lrxrnuqog/knowsy/favicon.png
+  backgroundColor: "#FFFFFF"
+  altText: Knowsy
